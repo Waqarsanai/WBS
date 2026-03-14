@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Ease Travel App — WBS</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg:          #0d0f14;
+    --surface:     #14171f;
+    --card:        #1a1e29;
+    --border:      rgba(255,255,255,0.07);
+    --text:        #e8eaf0;
+    --muted:       #7a7f94;
+    --line:        rgba(255,255,255,0.13);
+
+    --c-root:      #c4b5fd;
+    --c-root-bg:   linear-gradient(135deg,#2e2060 0%,#1a1733 100%);
+    --c-root-bd:   rgba(167,139,250,0.40);
+
+    --c-commuter:  #5b9cf6;
+    --c-comm-bg:   rgba(91,156,246,0.10);
+    --c-comm-bd:   rgba(91,156,246,0.30);
+
+    --c-driver:    #f4b942;
+    --c-driv-bg:   rgba(244,185,66,0.10);
+    --c-driv-bd:   rgba(244,185,66,0.30);
+
+    --c-blue-node: #deeaf8;
+    --c-blue-bd:   #4a90d9;
+    --c-blue-txt:  #1a4f8a;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 48px 24px 80px;
+  }
+
+  /* ══════════ HEADER ══════════ */
+  header {
+    text-align: center;
+    margin-bottom: 56px;
+    position: relative;
+  }
+  header::after {
+    content: '';
+    display: block;
+    width: 80px; height: 3px;
+    background: linear-gradient(90deg, var(--c-commuter), var(--c-root), var(--c-driver));
+    border-radius: 99px;
+    margin: 18px auto 0;
+  }
+  .eyebrow {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(26px, 4.5vw, 44px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, #e8eaf0 30%, #7a7f94);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .subtitle {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 300;
+  }
+
+  /* ══════════ SCROLL WRAPPER ══════════ */
+  .wbs-scroll {
+    overflow-x: auto;
+    padding-bottom: 12px;
+  }
+
+  /* ══════════ SVG CANVAS ══════════ */
+  svg {
+    display: block;
+    margin: 0 auto;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  /* ══════════ LEGEND ══════════ */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 28px;
+    justify-content: center;
+    margin-top: 48px;
+    padding-top: 26px;
+    border-top: 1px solid var(--border);
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════ HEADER ══════════ -->
+<header>
+  <p class="eyebrow">Work Breakdown Structure · Case Study</p>
+  <h1>Ease Travel App</h1>
+  <p class="subtitle">Two-module breakdown — Commuter &amp; Driver</p>
+</header>
+
+<!-- ══════════ WBS SVG ══════════ -->
+<div class="wbs-scroll">
+<svg id="wbs" width="1560" height="580" viewBox="0 0 1560 580"
+     xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <!-- Root glow -->
+  <linearGradient id="rootGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%"   stop-color="#2e2060"/>
+    <stop offset="100%" stop-color="#1a1733"/>
+  </linearGradient>
+  <!-- Commuter glow filter -->
+  <filter id="glow-comm" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="3" result="blur"/>
+    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <!-- Driver glow filter -->
+  <filter id="glow-driv" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="3" result="blur"/>
+    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <!-- Card shadow -->
+  <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+    <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#00000044"/>
+  </filter>
+  <!-- Blue node fill -->
+  <linearGradient id="blueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%"   stop-color="#1e3a6e"/>
+    <stop offset="100%" stop-color="#0e2244"/>
+  </linearGradient>
+</defs>
+
+<style>
+  /* connector lines */
+  .conn { fill:none; stroke:rgba(255,255,255,0.13); stroke-width:1.2; }
+
+  /* Root node */
+  .box-root { fill:url(#rootGrad); stroke:rgba(167,139,250,0.45); stroke-width:1.5; }
+  .lbl-root { font-family:'Syne',sans-serif; font-size:14px; font-weight:700; fill:#c4b5fd; }
+
+  /* L1 Commuter */
+  .box-comm { fill:rgba(91,156,246,0.12); stroke:rgba(91,156,246,0.38); stroke-width:1.5; }
+  .lbl-comm { font-family:'Syne',sans-serif; font-size:13px; font-weight:700; fill:#5b9cf6; }
+
+  /* L1 Driver */
+  .box-driv { fill:rgba(244,185,66,0.12); stroke:rgba(244,185,66,0.38); stroke-width:1.5; }
+  .lbl-driv { font-family:'Syne',sans-serif; font-size:13px; font-weight:700; fill:#f4b942; }
+
+  /* Commuter feature nodes (dark card) */
+  .box-cf { fill:#1a1e29; stroke:rgba(91,156,246,0.22); stroke-width:1.1; }
+  .lbl-cf { font-size:10.5px; font-weight:400; fill:#aab4d4; }
+
+  /* Driver feature nodes */
+  .box-df { fill:#1a1e29; stroke:rgba(244,185,66,0.22); stroke-width:1.1; }
+  .lbl-df { font-size:10.5px; font-weight:400; fill:#c8a96e; }
+
+  /* Blue (login) nodes */
+  .box-bl { fill:url(#blueGrad); stroke:rgba(74,144,217,0.55); stroke-width:1.2; }
+  .lbl-bl { font-size:10.5px; font-weight:600; fill:#7ec8f8; }
+
+  /* Sub-node (Login / Home Screen under Onboard) */
+  .box-sub { fill:#141720; stroke:rgba(255,255,255,0.10); stroke-width:1; }
+  .lbl-sub { font-size:10px; font-weight:400; fill:#7a7f94; }
+
+  .hover-node { cursor:default; }
+  .hover-node:hover rect, .hover-node:hover { opacity:0.88; }
+</style>
+
+<!-- ══════════ ROOT ══════════ -->
+<g class="hover-node" filter="url(#shadow)">
+  <rect class="box-root" x="690" y="20" width="150" height="52" rx="10"/>
+  <text class="lbl-root" x="765" y="40" text-anchor="middle" dominant-baseline="central">Ease Travel</text>
+  <text class="lbl-root" x="765" y="58" text-anchor="middle" dominant-baseline="central">App</text>
+</g>
+
+<!-- root → bus -->
+<line class="conn" x1="765" y1="72" x2="765" y2="106"/>
+<!-- horizontal main bus -->
+<line class="conn" x1="330" y1="106" x2="1200" y2="106"/>
+
+<!-- bus → Commuter drop -->
+<line class="conn" x1="330" y1="106" x2="330" y2="130"/>
+<!-- bus → Driver drop -->
+<line class="conn" x1="1200" y1="106" x2="1200" y2="130"/>
+
+<!-- ══════════ L1: COMMUTER ══════════ -->
+<g class="hover-node" filter="url(#shadow)">
+  <rect class="box-comm" x="255" y="130" width="150" height="46" rx="9"/>
+  <text class="lbl-comm" x="330" y="153" text-anchor="middle" dominant-baseline="central">Commuter</text>
+</g>
+
+<!-- Commuter → feat bus -->
+<line class="conn" x1="330" y1="176" x2="330" y2="204"/>
+<!-- commuter horizontal feat bus  (7 children, centres: 44,160,268,372,476,576,672) -->
+<line class="conn" x1="44"  y1="204" x2="672" y2="204"/>
+<!-- drops -->
+<line class="conn" x1="44"  y1="204" x2="44"  y2="224"/>
+<line class="conn" x1="160" y1="204" x2="160" y2="224"/>
+<line class="conn" x1="268" y1="204" x2="268" y2="224"/>
+<line class="conn" x1="372" y1="204" x2="372" y2="224"/>
+<line class="conn" x1="476" y1="204" x2="476" y2="224"/>
+<line class="conn" x1="576" y1="204" x2="576" y2="224"/>
+<line class="conn" x1="672" y1="204" x2="672" y2="224"/>
+
+<!-- C1 Onboard Screen -->
+<g class="hover-node" filter="url(#shadow)">
+  <rect class="box-cf" x="4"   y="224" width="80" height="46" rx="7"/>
+  <text class="lbl-cf" x="44"  y="243" text-anchor="middle" dominant-baseline="central">Onboard</text>
+  <text class="lbl-cf" x="44"  y="259" text-anchor="middle" dominant-baseline="central">Screen</text>
+</g>
+<!-- C2 Passenger selected -->
+<g class="hover-node" filter="url(#shadow)">
+  <rect class="box-cf" x="116" y="224" width="88" height="46" rx="7"/>
+  <text class="lbl-cf" x="160" y="243" text-anchor="middle" dominant-baseline="central">Passenger</text>
+  <text class="lbl-cf" x="160" y="259" text-anchor="middle" dominant-baseline="central">selected</text>
+</g>
+<!-- C3 Change Passenger -->
+<g class="hover-node" filter="url(#shadow)">
+  <rect class="box-cf" x="222" y="224" width="92" height="46" rx="7"/>
+  <text class="lbl-cf" x="268" y="243" text-anchor="middle" dominant-baseline="central">Change</text>
+  <text class="lbl-cf" x="268" y="259" text-anchor="middle" dominant-baseline="central">passenger</text>
+</g>
+<!-- C4 Tracking service -->
+<g class="hover-node" filter="url(#shadow)">
+  <rect class="box-cf" x="326" y="224" width="92" height="46" rx="7"/>
+  <text class="lbl-cf" x="372" y="243" text-anchor="middle" dominant-baseline="central">Tracking</text>
+  <text class="lbl-cf" x="372" y="259" text-anchor="middle" dominant-baseline="central">service</text>
+</g>
+<!-- C5 Pop up ride completion -->
+<g class="hover-node" filter="url(#shadow)">
+  <rect class="box-cf" x="428" y="224" width="96" height="46" rx="7"/>
+  <text class="lbl-cf" x="476" y="237" text-anchor="middle" dominant-baseline="central">Pop up on</text>
+  <text class="lbl-cf" x="476" y="251" text-anchor="middle" dominant-baseline="central">ride</text>
+  <text class="lbl-cf" x="476" y="265" text-anchor="middle" dominant-baseline="central">completion</text>
+</g>
+<!-- C6 Ride history -->
+<g class="hover-node" filter="url(#shadow)">
+  <rect class="box-cf" x="528" y="224" width="96" height="46" rx="7"/>
+  <text class="lbl-cf" x="576" y="243" text-anchor="middle" dominant-baseline="central">Ride</text>
+  <text class="lbl-cf" x="576" y="259" text-anchor="middle" dominant-baseline="central">history</text>
+</g>
+<!-- C7 Delay & cancellation -->
+<g class="hover-node" filter="url(#shadow)">
+  <rect class="box-cf" x="624" y="224" width="96" height="46" rx="7"/>
+  <text class="lbl-cf" x="672" y="237" text-anchor="middle" dominant-baseline="central">Delay and</text>
+  <text class="lbl-cf" x="672" y="251" text-anchor="middle" dominant-baseline="central">ride</text>
+  <text class="lbl-cf" x="672" y="265" text-anchor="middle" dominant-baseline="central">cancellation</text>
+</g>
+
+
+<!-- ── Sub-children of Onboard Screen (C1) ── -->
+<!-- vertical stem down from Onboard Screen -->
+<line class="conn" x1="44" y1="270" x2="44" y2="302"/>
+<!-- horizontal mini-bus between Login and Home Screen -->
+<line class="conn" x1="22" y1="302" x2="78" y2="302"/>
+<!-- drop to Login -->
+<line class="conn" x1="22" y1="302" x2="22" y2="320"/>
+<!-- drop to Home Screen -->
+<line class="conn" x1="78" y1="302" x2="78" y2="320"/>
+<!-- Login sub-node (blue, matching original diagram) -->
+<g class="hover-node" filter="url(#shadow)">
+  <rect class="box-bl" x="-12" y="320" width="68" height="34" rx="5"/>
+  <text class="lbl-bl" x="22" y="337" text-anchor="middle" dominant-baseline="central">Login</text>
+</g>
+<!-- Home Screen sub-node -->
+<g class="hover-node" filter="url(#shadow)">
+  <rect class="box-sub" x="44" y="320" width="68" height="34" rx="5"/>
+  <text class="lbl-sub" x="78" y="337" text-anchor="middle" dominant-baseline="central">Home Screen</text>
+</g>
+
+
+
+<!-- ══════════ L1: DRIVER ══════════ -->
+<g class="hover-node" filter="url(#shadow)">
+  <rect class="box-driv" x="1125" y="130" width="150" height="46" rx="9"/>
+  <text class="lbl-driv" x="1200" y="153" text-anchor="middle" dominant-baseline="central">Drivers</text>
+</g>
+
+<!-- Driver → feat bus -->
+<line class="conn" x1="1200" y1="176" x2="1200" y2="204"/>
+<!-- driver horizontal feat bus (7 children, centres: 900,1010,1115,1215,1315,1420,1520) -->
+<line class="conn" x1="900" y1="204" x2="1520" y2="204"/>
+<!-- drops -->
+<line class="conn" x1="900"  y1="204" x2="900"  y2="224"/>
+<line class="conn" x1="1010" y1="204" x2="1010" y2="224"/>
+<line class="conn" x1="1115" y1="204" x2="1115" y2="224"/>
+<line class="conn" x1="1215" y1="204" x2="1215" y2="224"/>
+<line class="conn" x1="1315" y1="204" x2="1315" y2="224"/>
+<line class="conn" x1="1420" y1="204" x2="1420" y2="224"/>
+<line class="conn" x1="1520" y1="204" x2="1520" y2="224"/>
+
+<!-- D1 Onboard Screen -->
+<g class="hover-node" filter="url(#shadow)">
+  <rect class="box-df" x="858" y="224" width="84" height="46" rx="7"/>
+  <text class="lbl-df" x="900" y="243" text-anchor="middle" dominant-baseline="central">Onboard</text>
+  <text class="lbl-df" x="900" y="259" text-anchor="middle" dominant-baseline="central">Screen</text>
+</g>
+<!-- ── Sub-child of D1 Onboard Screen: Login ── -->
+<line class="conn" x1="900" y1="270" x2="900" y2="320"/>
+<g class="hover-node" filter="url(#shadow)">
+  <rect class="box-bl" x="858" y="320" width="84" height="34" rx="5"/>
+  <text class="lbl-bl" x="900" y="337" text-anchor="middle" dominant-baseline="central">Login</text>
+</g>
+
+<!-- D2 Make vehicle selection -->
+<g class="hover-node" filter="url(#shadow)">
+  <rect class="box-df" x="964" y="224" width="92" height="46" rx="7"/>
+  <text class="lbl-df" x="1010" y="237" text-anchor="middle" dominant-baseline="central">Make vehicle</text>
+  <text class="lbl-df" x="1010" y="251" text-anchor="middle" dominant-baseline="central">selection</text>
+</g>
+<!-- D3 Change vehicle -->
+<g class="hover-node" filter="url(#shadow)">
+  <rect class="box-df" x="1069" y="224" width="92" height="46" rx="7"/>
+  <text class="lbl-df" x="1115" y="243" text-anchor="middle" dominant-baseline="central">Change</text>
+  <text class="lbl-df" x="1115" y="259" text-anchor="middle" dominant-baseline="central">vehicle</text>
+</g>
+<!-- D4 Home screen -->
+<g class="hover-node" filter="url(#shadow)">
+  <rect class="box-df" x="1169" y="224" width="92" height="46" rx="7"/>
+  <text class="lbl-df" x="1215" y="243" text-anchor="middle" dominant-baseline="central">Home</text>
+  <text class="lbl-df" x="1215" y="259" text-anchor="middle" dominant-baseline="central">screen</text>
+</g>
+<!-- D5 Attendance -->
+<g class="hover-node" filter="url(#shadow)">
+  <rect class="box-df" x="1271" y="224" width="88" height="46" rx="7"/>
+  <text class="lbl-df" x="1315" y="247" text-anchor="middle" dominant-baseline="central">Attendance</text>
+</g>
+<!-- D6 Ride history -->
+<g class="hover-node" filter="url(#shadow)">
+  <rect class="box-df" x="1376" y="224" width="88" height="46" rx="7"/>
+  <text class="lbl-df" x="1420" y="243" text-anchor="middle" dominant-baseline="central">Ride</text>
+  <text class="lbl-df" x="1420" y="259" text-anchor="middle" dominant-baseline="central">history</text>
+</g>
+<!-- D7 Delay & ride cancellation -->
+<g class="hover-node" filter="url(#shadow)">
+  <rect class="box-df" x="1476" y="224" width="88" height="46" rx="7"/>
+  <text class="lbl-df" x="1520" y="237" text-anchor="middle" dominant-baseline="central">Delay &amp;</text>
+  <text class="lbl-df" x="1520" y="251" text-anchor="middle" dominant-baseline="central">ride</text>
+  <text class="lbl-df" x="1520" y="265" text-anchor="middle" dominant-baseline="central">cancellation</text>
+</g>
+
+<!-- ══════════ GLOW HALOS behind L1 labels ══════════ -->
+<!-- Commuter subtle glow line -->
+<line x1="255" y1="153" x2="405" y2="153"
+      stroke="rgba(91,156,246,0.12)" stroke-width="46" rx="9"/>
+<!-- Driver subtle glow line -->
+<line x1="1125" y1="153" x2="1275" y2="153"
+      stroke="rgba(244,185,66,0.12)" stroke-width="46" rx="9"/>
+
+</svg>
+</div>
+
+<!-- ══════════ LEGEND ══════════ -->
+<div class="legend">
+  <div class="legend-item">
+    <div class="legend-dot" style="background:#c4b5fd"></div>
+    Root node
+  </div>
+  <div class="legend-item">
+    <div class="legend-dot" style="background:#5b9cf6"></div>
+    Commuter module
+  </div>
+  <div class="legend-item">
+    <div class="legend-dot" style="background:#f4b942"></div>
+    Driver module
+  </div>
+  <div class="legend-item">
+    <div class="legend-dot" style="background:#7ec8f8"></div>
+    Login node (shared)
+  </div>
+  <div class="legend-item">
+    <div class="legend-dot" style="background:#7a7f94"></div>
+    Sub-feature nodes
+  </div>
+</div>
+
+</body>
+</html>
